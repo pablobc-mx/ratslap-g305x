@@ -57,6 +57,12 @@ int main(void)
     check_parse("ctrl+shift+z", (const uint8_t[4]){0x80, 0x02, 0x03, 0x1D});
     check_parse("alt+tab", (const uint8_t[4]){0x80, 0x02, 0x04, 0x2B});
     check_parse("super+d", (const uint8_t[4]){0x80, 0x02, 0x08, 0x07});
+    check_parse("super+left",  (const uint8_t[4]){0x80, 0x02, 0x08, 0x50});
+    check_parse("super+right", (const uint8_t[4]){0x80, 0x02, 0x08, 0x4F});
+    check_parse("ctrl+super+up",    (const uint8_t[4]){0x80, 0x02, 0x09, 0x52});
+    check_parse("ctrl+super+down",  (const uint8_t[4]){0x80, 0x02, 0x09, 0x51});
+    check_parse("ctrl+super+left",  (const uint8_t[4]){0x80, 0x02, 0x09, 0x50});
+    check_parse("ctrl+super+right", (const uint8_t[4]){0x80, 0x02, 0x09, 0x4F});
     check_parse("altgr+g", (const uint8_t[4]){0x80, 0x02, 0x40, 0x0A});
     check_parse("rctrl+f1", (const uint8_t[4]){0x80, 0x02, 0x10, 0x3A});
     check_parse("rshift+q", (const uint8_t[4]){0x80, 0x02, 0x20, 0x14});
@@ -94,6 +100,9 @@ int main(void)
 
     /* ---- unknown tokens must be refused ---- */
     CHECK(rslap_parse_binding("banana", raw) == RSLAP_RC_MALFORMED);
+    /* combo forms of non-key mouse tokens stay rejected */
+    CHECK(rslap_parse_binding("middle+g", raw) == RSLAP_RC_MALFORMED);
+    CHECK(rslap_parse_binding("ctrl+back", raw) == RSLAP_RC_MALFORMED);
     CHECK(rslap_parse_binding("ctrl+", raw) == RSLAP_RC_MALFORMED);
     CHECK(rslap_parse_binding("", raw) == RSLAP_RC_MALFORMED);
     CHECK(rslap_parse_binding("media:badname", raw) == RSLAP_RC_MALFORMED);

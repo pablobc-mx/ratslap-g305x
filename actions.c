@@ -188,12 +188,15 @@ int rslap_parse_binding(const char *token, uint8_t out[4])
         memcpy(head, p, len);
         head[len] = '\0';
 
-        /* mouse / media / function / raw forms terminate the stack */
-        if (strcmp(head, "left") == 0 || strcmp(head, "right") == 0 ||
-            strcmp(head, "middle") == 0 || strcmp(head, "back") == 0 ||
-            strcmp(head, "forward") == 0) {
-            if (mod_bits != 0 || plus != NULL)
-                return RSLAP_RC_MALFORMED;
+        /* mouse / media / function / raw forms terminate the stack.
+         * Bare tokens only: in combo form ("super+left") fall through
+         * to the key table below, where left/right are the arrow-key
+         * usages; middle/back/forward have no key entry and are
+         * rejected there, as before. */
+        if ((mod_bits == 0 && plus == NULL) &&
+            (strcmp(head, "left") == 0 || strcmp(head, "right") == 0 ||
+             strcmp(head, "middle") == 0 || strcmp(head, "back") == 0 ||
+             strcmp(head, "forward") == 0)) {
             for (size_t i = 0; i < sizeof(mouse_btns) / sizeof(mouse_btns[0]); i++)
                 if (strcmp(head, mouse_btns[i].name) == 0) {
                     out[0] = 0x80;
