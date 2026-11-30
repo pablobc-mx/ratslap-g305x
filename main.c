@@ -732,6 +732,15 @@ static int cmd_dpi(struct app *a, int argc, char **argv, int force)
         die(EX_USAGE, "DPI value must be positive");
 
     n_dpi = hidpp_get_dpi_list(&a->dev, dpi_vals, 64);
+    if (n_dpi > 0 && n_dpi < 4) {
+        /* A real sensor list has many entries; a 1-3 value result means
+         * the list reply was short-form and misparsed (observed on a
+         * retail G305 X where every value "snapped" to 163). Writing
+         * the raw value is safe — the profile sector stores raw u16s —
+         * while snapping against a broken list bricks the cursor. */
+        printf("note: DPI list untrustworthy (%d values) — writing the raw value\n", n_dpi);
+        n_dpi = 0;
+    }
     if (n_dpi > 0) {
         /* snap to the closest values the sensor actually supports */
         int best = 0;
