@@ -686,7 +686,7 @@ static int cmd_dpi(struct app *a, int argc, char **argv, int force)
     uint8_t raw[RSLAP_MAX_SECTOR];
     const struct rslap_layout *l;
     int level, x, y, sector, base;
-    int dpi_vals[64];
+    int dpi_vals[512];
     int n_dpi;
 
     if (argc < 2)
@@ -731,7 +731,7 @@ static int cmd_dpi(struct app *a, int argc, char **argv, int force)
     if (x <= 0)
         die(EX_USAGE, "DPI value must be positive");
 
-    n_dpi = hidpp_get_dpi_list(&a->dev, dpi_vals, 64);
+    n_dpi = hidpp_get_dpi_list(&a->dev, dpi_vals, 512);
     if (n_dpi > 0 && n_dpi < 4) {
         /* A real sensor list has many entries; a 1-3 value result means
          * the list reply was short-form and misparsed (observed on a

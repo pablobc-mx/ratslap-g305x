@@ -104,7 +104,7 @@ check_grep "key combo binding" "Ctrl+Shift+F13" $BIN button 6 ctrl+shift+f13 --y
 check_grep "gbutton writes the G-shift region" "written to slot 1" $BIN gbutton 1 right --yes
 check_grep "G-shift G1 now right click" "G1=Right Click" $BIN info
 check_grep "dpi edit" "DPI level 3 -> 1600 x 1600" $BIN dpi 3 1600 --yes
-check_grep "dpi snapping to the supported list" "snapped 2333 to the nearest supported value 1600" \
+check_grep "dpi snapping to the supported list" "snapped 2333 to the nearest supported value 2340" \
     $BIN dpi 4 2333 --yes
 check_grep "rate edit" "report rate 500 Hz written" $BIN rate 500 --yes
 check_grep "live dpi preview survives the on-board/host mode quirk" \

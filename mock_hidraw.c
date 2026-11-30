@@ -453,17 +453,31 @@ static void handle_frame(const uint8_t *req, size_t len, uint8_t *reply)
         return;
     }
     case 4: { /* 0x2202 extended adjustable DPI */
-        if (fn == 2) { /* dpi list, one page is enough */
+        if (fn == 2) { /* dpi list — real G305 X page trace (captured
+                          2026-11-30 via the ratbagd raw log): a
+                          multi-page ramp whose entries split across
+                          page boundaries (page 0 ends with the step-5
+                          marker plus the first bound byte, page 1
+                          completes it). 100, +1..200, +2..500,
+                          +5..1000, +10..2000, +20..5000, +50..10000,
+                          +100..20000, +125..32000, +200..44000. */
+            static const uint8_t pages[4][13] = {
+                {0x00, 0x64, 0xe0, 0x01, 0x00, 0xc8, 0xe0, 0x02,
+                 0x01, 0xf4, 0xe0, 0x05, 0x03},
+                {0xe8, 0xe0, 0x0a, 0x07, 0xd0, 0xe0, 0x14, 0x13,
+                 0x88, 0xe0, 0x32, 0x27, 0x10},
+                {0xe0, 0x64, 0x4e, 0x20, 0xe0, 0x7d, 0x7d, 0x00,
+                 0xe0, 0xc8, 0xab, 0xe0, 0x00},
+                {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                 0x00, 0x00, 0x00, 0x00, 0x00},
+            };
+            uint8_t page = p[2] < 4 ? p[2] : 3;
             uint8_t params[16] = {0};
 
-            /* 400 800 1600 3200 6400 (u16 BE) then 00 00 terminator */
-            params[3] = 0x01; params[4] = 0x90;
-            params[5] = 0x03; params[6] = 0x20;
-            params[7] = 0x06; params[8] = 0x40;
-            params[9] = 0x0C; params[10] = 0x80;
-            params[11] = 0x19; params[12] = 0x00;
-            params[13] = 0x00; params[14] = 0x00;
-            params[15] = 0x00;
+            params[0] = p[0];
+            params[1] = p[1];
+            params[2] = p[2];
+            memcpy(params + 3, pages[page], 13);
             reply_data(reply, devnum, idx, fnsw, params);
             return;
         }
